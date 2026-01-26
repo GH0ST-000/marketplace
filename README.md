@@ -1,60 +1,346 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# MyOrder Marketplace - Instagram Seller Order Management
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A simple SaaS web application for Instagram-based sellers to accept and manage customer orders through a public order page.
 
-## About Laravel
+## Problem
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Instagram sellers currently receive orders through DMs, which causes:
+- Missed messages
+- Lost orders
+- No structured tracking
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Solution
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Each seller gets a unique public order page link (to place in their Instagram bio) where customers can place orders. All orders appear in a single admin dashboard for the seller.
 
-## Learning Laravel
+## Target Users
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+- Instagram shops
+- Home-based food businesses
+- Handmade and small local sellers
+- Users with 10–200 orders per month
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Core Features
 
-## Laravel Sponsors
+### Authentication
+- ✅ Email-based magic link login (no passwords)
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### Public Order Page (No Login Required)
+- ✅ Accessible via `/public/{shop-slug}`
+- ✅ Display seller's products (image, name, price)
+- ✅ Shopping cart functionality
+- ✅ Customer form (name, phone, address)
+- ✅ Order submission
 
-### Premium Partners
+### Admin Dashboard (FilamentPHP)
+- ✅ View all orders in a table
+- ✅ Order details view
+- ✅ Update order status (NEW, PROCESSING, SENT)
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### Product Management
+- ✅ Add, edit, delete products
+- ✅ Set price and upload images
+- ✅ Enable/disable products
+- ✅ Sort order management
 
-## Contributing
+### Notifications
+- ✅ Email notification when new order is placed
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Tech Stack
 
-## Code of Conduct
+- **Backend:** Laravel 12
+- **Admin Panel:** FilamentPHP 3
+- **Frontend:** Livewire 3 + Tailwind CSS 4
+- **Database:** SQLite (default) / MySQL / PostgreSQL
+- **Testing:** Pest 4
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Installation
 
-## Security Vulnerabilities
+### Prerequisites
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+- PHP 8.2 or higher
+- Composer
+- Node.js & NPM
+- SQLite (or MySQL/PostgreSQL)
+
+### Setup Instructions
+
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd marketplace
+   ```
+
+2. **Install PHP dependencies**
+   ```bash
+   composer install
+   ```
+
+3. **Install NPM dependencies**
+   ```bash
+   npm install
+   ```
+
+4. **Environment Setup**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+
+5. **Configure Database**
+   
+   The default configuration uses SQLite. If you want to use MySQL or PostgreSQL, update your `.env` file:
+   
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=marketplace
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+
+6. **Run Migrations and Seeders**
+   ```bash
+   php artisan migrate --seed
+   ```
+   
+   This will create the database structure and populate it with demo data:
+   - Demo seller account: `seller@example.com`
+   - Demo shop: `sweet-delights`
+   - Sample products and orders
+
+7. **Build Frontend Assets**
+   ```bash
+   npm run build
+   ```
+
+8. **Configure Mail**
+   
+   For development, you can use Laravel Log driver or Mailtrap:
+   
+   ```env
+   MAIL_MAILER=log
+   ```
+   
+   Or use Mailtrap for testing:
+   ```env
+   MAIL_MAILER=smtp
+   MAIL_HOST=smtp.mailtrap.io
+   MAIL_PORT=2525
+   MAIL_USERNAME=your-username
+   MAIL_PASSWORD=your-password
+   ```
+
+9. **Start the Development Server**
+   ```bash
+   composer run dev
+   ```
+   
+   This will start:
+   - Laravel server (http://localhost:8000)
+   - Queue worker
+   - Log viewer
+   - Vite dev server
+
+   Or start them individually:
+   ```bash
+   php artisan serve
+   npm run dev
+   ```
+
+## Usage
+
+### For Sellers
+
+1. **Login**
+   - Visit `/login`
+   - Enter your email address
+   - Check your email for the magic link
+   - Click the link to access the admin dashboard
+
+2. **Managing Products**
+   - Go to `/admin/products`
+   - Create, edit, or delete products
+   - Upload product images
+   - Toggle product availability
+   - Set sort order for display
+
+3. **Managing Orders**
+   - Go to `/admin/orders`
+   - View all orders with status
+   - Click on an order to see details
+   - Update order status (NEW → PROCESSING → SENT)
+   - View customer information and order items
+
+4. **Share Your Order Page**
+   - Your public order page URL: `/public/{your-shop-slug}`
+   - Add this link to your Instagram bio
+   - Example: `https://yoursite.com/public/sweet-delights`
+
+### For Customers
+
+1. Visit the seller's public order page
+2. Browse available products
+3. Add items to cart
+4. Fill in delivery information
+5. Submit the order
+6. Receive order confirmation with order number
+
+## Testing
+
+### Run All Tests
+```bash
+php artisan test --compact
+```
+
+### Run Specific Test File
+```bash
+php artisan test --compact tests/Feature/MagicLinkAuthenticationTest.php
+```
+
+### Run Tests with Filter
+```bash
+php artisan test --compact --filter="can submit an order"
+```
+
+### Test Coverage
+
+The application includes comprehensive tests for:
+- ✅ Magic link authentication
+- ✅ Public order page functionality
+- ✅ Product management
+- ✅ Order management
+- ✅ Model relationships
+- ✅ Business logic
+
+## Code Quality
+
+### Run Pint (Code Formatter)
+```bash
+vendor/bin/pint
+```
+
+### Run Larastan (Static Analysis)
+```bash
+vendor/bin/phpstan analyse
+```
+
+## Demo Data
+
+After running `php artisan migrate --seed`, you'll have:
+
+**Demo Seller Account:**
+- Email: `seller@example.com`
+- Shop: Sweet Delights Bakery
+- Slug: `sweet-delights`
+
+**Products:** 6 bakery items (cookies, cakes, brownies, etc.)
+
+**Orders:** 3 sample orders in different statuses (NEW, PROCESSING, SENT)
+
+**Public Order Page:** Visit `/public/sweet-delights`
+
+## Project Structure
+
+```
+app/
+├── Filament/
+│   └── Resources/          # Admin resources (Products, Orders)
+├── Http/
+│   └── Controllers/        # MagicLinkController
+├── Livewire/              # PublicOrderPage component
+├── Models/                # Eloquent models
+└── Notifications/         # Email notifications
+
+database/
+├── factories/             # Model factories
+├── migrations/            # Database migrations
+└── seeders/              # Database seeders
+
+resources/
+├── views/
+│   ├── auth/             # Magic link login view
+│   ├── components/       # Blade components
+│   └── livewire/         # Livewire views
+
+tests/
+├── Feature/              # Feature tests
+└── Unit/                 # Unit tests
+```
+
+## API Endpoints
+
+The application doesn't expose a REST API by default. All functionality is accessed through:
+
+- `/login` - Magic link authentication
+- `/admin/*` - FilamentPHP admin panel (requires authentication)
+- `/public/{shop-slug}` - Public order page
+
+## Environment Variables
+
+Key environment variables:
+
+```env
+APP_NAME="MyOrder"
+APP_URL=http://localhost
+
+DB_CONNECTION=sqlite
+
+MAIL_MAILER=log
+MAIL_FROM_ADDRESS=noreply@example.com
+MAIL_FROM_NAME="${APP_NAME}"
+
+QUEUE_CONNECTION=database
+```
+
+## Production Deployment
+
+### Recommended Steps
+
+1. Set up a production database
+2. Configure a real mail service (Mailgun, SendGrid, etc.)
+3. Set up queue workers (Supervisor or similar)
+4. Use a proper web server (Nginx + PHP-FPM)
+5. Enable HTTPS
+6. Set `APP_ENV=production` and `APP_DEBUG=false`
+7. Run `php artisan optimize`
+8. Run `npm run build` for production assets
+
+### Queue Workers
+
+For production, set up a queue worker:
+
+```bash
+php artisan queue:work --tries=3
+```
+
+Use Supervisor or similar to keep the queue worker running.
+
+## Security Considerations
+
+- Magic link tokens expire after 15 minutes
+- Tokens can only be used once
+- Shop owners can only see their own products and orders
+- CSRF protection enabled on all forms
+- SQL injection protection via Eloquent ORM
+
+## Future Enhancements
+
+Potential features for v2:
+- SMS notifications (Twilio integration)
+- Payment gateway integration
+- Order tracking for customers
+- Multi-shop support per user
+- Analytics dashboard
+- Inventory management
+- Discount codes
+- Customer accounts
+
+## Support
+
+For issues or questions, please open an issue on GitHub.
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-# marketplace
+This project is open-sourced software licensed under the MIT license.
