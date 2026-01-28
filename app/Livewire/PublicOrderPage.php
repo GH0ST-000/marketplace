@@ -20,7 +20,13 @@ class PublicOrderPage extends Component
 
     public string $search = '';
 
-    public string $categoryFilter = '';
+    public array $categoryFilter = [];
+
+    public ?float $minPrice = null;
+
+    public ?float $maxPrice = null;
+
+    public string $sortBy = 'newest';
 
     public string $customerName = '';
 
@@ -53,6 +59,12 @@ class PublicOrderPage extends Component
         if (! $shop->is_active) {
             abort(404);
         }
+
+        // Load cart from session if exists
+        $sessionCart = session()->get('cart_'.$shop->id, []);
+        if (! empty($sessionCart)) {
+            $this->cart = $sessionCart;
+        }
     }
 
     public function addToCart(int $productId): void
@@ -62,6 +74,7 @@ class PublicOrderPage extends Component
         }
 
         $this->cart[$productId]['quantity']++;
+        $this->syncCart();
     }
 
     public function removeFromCart(int $productId): void
@@ -72,6 +85,7 @@ class PublicOrderPage extends Component
             if ($this->cart[$productId]['quantity'] <= 0) {
                 unset($this->cart[$productId]);
             }
+            $this->syncCart();
         }
     }
 
@@ -82,11 +96,18 @@ class PublicOrderPage extends Component
         } else {
             $this->cart[$productId]['quantity'] = $quantity;
         }
+        $this->syncCart();
     }
 
     public function clearCart(): void
     {
         $this->cart = [];
+        $this->syncCart();
+    }
+
+    protected function syncCart(): void
+    {
+        session()->put('cart_'.$this->shop->id, $this->cart);
     }
 
     public function updatedSearch(): void
@@ -99,10 +120,39 @@ class PublicOrderPage extends Component
         $this->resetPage();
     }
 
+    public function updatedMinPrice(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedMaxPrice(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedSortBy(): void
+    {
+        $this->resetPage();
+    }
+
     public function clearFilters(): void
     {
         $this->search = '';
-        $this->categoryFilter = '';
+        $this->categoryFilter = [];
+        $this->minPrice = null;
+        $this->maxPrice = null;
+        $this->sortBy = 'newest';
+        $this->resetPage();
+    }
+
+    public function toggleCategory(string $category): void
+    {
+        if (in_array($category, $this->categoryFilter)) {
+            $this->categoryFilter = array_values(array_diff($this->categoryFilter, [$category]));
+        } else {
+            $this->categoryFilter[] = $category;
+        }
+
         $this->resetPage();
     }
 
@@ -157,6 +207,7 @@ class PublicOrderPage extends Component
             $this->customerPhone = '';
             $this->customerAddress = '';
             $this->notes = '';
+            $this->syncCart();
         });
     }
 
@@ -168,6 +219,23 @@ class PublicOrderPage extends Component
         return $cartItems->sum(function ($product) {
             return $product->price * $this->cart[$product->id]['quantity'];
         });
+    }
+
+    public function getCartCountProperty(): int
+    {
+        return collect($this->cart)->sum('quantity');
+    }
+
+    public function getPriceRangeProperty(): array
+    {
+        $prices = $this->shop->products()
+            ->where('is_active', true)
+            ->pluck('price');
+
+        return [
+            'min' => $prices->min() ?? 0,
+            'max' => $prices->max() ?? 100,
+        ];
     }
 
     public function render()
@@ -193,12 +261,27 @@ class PublicOrderPage extends Component
         }
 
         if (! empty($this->categoryFilter)) {
-            $query->where('category', $this->categoryFilter);
+            $query->whereIn('category', $this->categoryFilter);
         }
 
-        $products = $query->orderBy('sort_order')
-            ->orderBy('created_at', 'desc')
-            ->paginate(12);
+        if ($this->minPrice !== null) {
+            $query->where('price', '>=', $this->minPrice);
+        }
+
+        if ($this->maxPrice !== null) {
+            $query->where('price', '<=', $this->maxPrice);
+        }
+
+        // Apply sorting
+        match ($this->sortBy) {
+            'price_low' => $query->orderBy('price', 'asc'),
+            'price_high' => $query->orderBy('price', 'desc'),
+            'name' => $query->orderBy('name', 'asc'),
+            'oldest' => $query->orderBy('created_at', 'asc'),
+            default => $query->orderBy('sort_order')->orderBy('created_at', 'desc'),
+        };
+
+        $products = $query->paginate(12);
 
         // Get cart items for display
         $allProducts = $this->shop->activeProducts;
@@ -209,6 +292,7 @@ class PublicOrderPage extends Component
             'categories' => $categories,
             'cartItems' => $cartItems,
             'cartTotal' => $this->cartTotal,
+            'priceRange' => $this->priceRange,
         ])->layout('components.layouts.public');
     }
 }

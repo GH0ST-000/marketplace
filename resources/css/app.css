@@ -9,3 +9,37 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+/* Alpine.js cloak */
+[x-cloak] {
+    display: none !important;
+}
+
+/* Custom Utilities */
+@layer utilities {
+    .bg-size-200 {
+        background-size: 200%;
+    }
+    
+    .bg-pos-0 {
+        background-position: 0% 50%;
+    }
+    
+    .bg-pos-100 {
+        background-position: 100% 50%;
+    }
+}
+
+/* Custom Animations */
+@keyframes pulse-slow {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+
+.animate-pulse-slow {
+    animation: pulse-slow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
